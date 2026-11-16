@@ -114,8 +114,8 @@ impl ClauseDb {
             variables.set_seen(var, next_seen);
             self.pool.push(lit);
         }
-        for i in literal_start..self.pool.len() {
-            variables.reset_seen(self.pool[i].var());
+        for lit in &self.pool[literal_start..] {
+            variables.reset_seen(lit.var());
         }
         if is_tautology {
             self.offsets.pop();
