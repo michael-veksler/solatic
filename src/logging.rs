@@ -53,10 +53,13 @@ macro_rules! dprintln {
 macro_rules! __dprint_once_impl {
     ($printer:ident, $maybe_out:expr, $($tokens: tt)*) => {
         if let Some(out) = $maybe_out.as_mut() {
-            static WAS_PRINTED: ::std::sync::atomic::AtomicBool = ::std::sync::atomic::AtomicBool::new(false);
-            if !WAS_PRINTED.swap(true, ::std::sync::atomic::Ordering::Relaxed) {
+            thread_local! {
+                static WAS_PRINTED: ::std::cell::Cell<bool> = const { ::std::cell::Cell::new(false) };
+            }
+            if !WAS_PRINTED.get() {
                 use ::std::io::Write as _; // bring in macros that support owned write
                 let _ = $printer!(out, $($tokens)*);
+                WAS_PRINTED.with(|c| c.set(true));
             }
         }
     };

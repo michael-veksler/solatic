@@ -1,6 +1,7 @@
 use clap::{Args, ValueEnum};
+use strum_macros::EnumIter;
 
-#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Default, EnumIter)]
 pub enum LiteralChoice {
     /// Reuse the previous latest assignment to this variable
     #[default]

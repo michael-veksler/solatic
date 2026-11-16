@@ -12,3 +12,5 @@ anyhow = "1.0"
 rstest = "0.26.1"
 clap = { version = "4.0", features = ["derive"] }
 indoc = "2"
+strum = "0.26"
+strum_macros = "0.26"

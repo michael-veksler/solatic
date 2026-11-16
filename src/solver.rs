@@ -419,7 +419,7 @@ impl VariableDb {
     }
 }
 #[derive(Default)]
-pub struct Solver {
+pub struct Solver<'a> {
     args: SolverArgs,
     clauses: ClauseDb,
     watchers: WatchersDb,
@@ -428,11 +428,11 @@ pub struct Solver {
     trail: Vec<Lit>,
     conflict_cache: ConflictInfo,
     var_base_idx: usize,
-    trace: Option<Box<dyn std::io::Write>>, // None = tracing disabled
+    trace: Option<Box<dyn std::io::Write + 'a>>, // None = tracing disabled
 }
 
-impl Solver {
-    pub fn new(args: &SolverArgs, var_base_idx: usize, trace: Box<dyn std::io::Write>) -> Self {
+impl<'a> Solver<'a> {
+    pub fn new(args: &SolverArgs, var_base_idx: usize, trace: Box<dyn std::io::Write + 'a>) -> Self {
         Self {
             args: *args,
             var_base_idx,
@@ -441,7 +441,7 @@ impl Solver {
         }
     }
 
-    pub fn get_trace(&mut self) -> &mut Option<Box<dyn std::io::Write>> {
+    pub fn get_trace(&mut self) -> &mut Option<Box<dyn std::io::Write + 'a>> {
         &mut self.trace
     }
 
@@ -641,12 +641,7 @@ impl Solver {
         let choice = Lit::new(unassigned, !value);
         self.trail_lim.push(self.trail.len());
         self.set_literal(choice, NULL_CLAUSE);
-        dprint!(
-            self.trace,
-            "{}:{} ",
-            self.trail_lim.len(),
-            self.lit_as_str(choice)
-        );
+        dprint!(self.trace, "{}:{} ", self.trail_lim.len(), self.lit_as_str(choice));
         Some(())
     }
 

@@ -1,0 +1,37 @@
+c Checks that `--choose-literal anti-phase` negates the last assigned sign of a variable.
+c This is SAT-phase-test.cnf with every literal negated, so anti-phase here mirrors phase there.
+c Occurrences are strictly decreasing with the index: V1=8, V2=7, V3=6, V4=5, V5=3, so the
+c first-decided variable is the same under "lowest index" and "most occurrences" ordering.
+c
+c Expected flow (anti-phase, initial phase negative, so the first choice is positive):
+c   1:V1 imply -V2; 2:V3 imply -V4 and -V5 (both negative) and conflict.
+c   BT to level 0 learns -V3. V1 was last positive and V4, V5 last negative, so anti-phase picks:
+c   1:-V1 2:V4 3:V5, SAT.
+c   Strategy "true" hits the same BT but then chooses 1:V1 2:V4 3:V5;
+c   "false" and "phase" never conflict and end with all variables negative.
+p cnf 5 11
+
+c "time" below are just a rough approximation and have no resemblance to the real timing.
+
+c time 0: V1 chosen (anti-phase of the initial negative phase), imply -V2
+c time 4: -V1 chosen (anti-phase of V1's last value, V3 is false at level 0)
+-1 -2 0
+
+c time 1: V1, V3 chosen, imply -V4
+c time 5: V4 chosen (anti-phase of V4's last value, which was negative)
+-3 -4 0
+
+c time 2: V1, V3, -V4 imply -V5
+c time 6: V5 chosen (anti-phase of V5's last value, which was negative)
+-3 -5 0
+
+c time 3: V1, V3, -V4, -V5: conflict, learn -V3 and backtrack to level 0
+-3 4 5 0
+-1 -2 -4 0
+
+1 -2 -3 0
+1 -2 0
+1 -2 3 0
+1 -2 4 0
+1 -2 5 0
+1 -3 -4 0

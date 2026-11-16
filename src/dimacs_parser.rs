@@ -1,15 +1,15 @@
 use anyhow::{anyhow, Context, Result};
 use std::fs::File;
-use std::io::{stderr, BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 
 use crate::args::SolverArgs;
 use crate::solver::{Lit, Solver, MAX_VAR};
 use crate::{dprintln, dprintln_once};
 
-pub fn open(args: &SolverArgs, path: impl AsRef<Path>) -> Result<Solver> {
+pub fn open<'a>(args: &SolverArgs, path: impl AsRef<Path>, trace: Box<dyn Write + 'a>) -> Result<Solver<'a>> {
     let file = File::open(&path).with_context(|| format!("{}:", path.as_ref().display()))?;
-    from_reader(args, BufReader::new(file), Box::new(stderr()))
+    from_reader(args, BufReader::new(file), trace)
 }
 
 /// The header of the DIMACS file
@@ -37,7 +37,7 @@ impl DimacsBuilder {
     }
 
     /// Eat up the comment and empty lines up to the header, then return the header.
-    fn read_problem_line<I>(&mut self, mut lines: I, tracer: &mut Option<Box<dyn Write>>) -> Result<()>
+    fn read_problem_line<'a, I>(&mut self, mut lines: I, tracer: &mut Option<Box<dyn Write + 'a>>) -> Result<()>
     where
         I: Iterator<Item = Result<String, std::io::Error>>,
     {
@@ -94,8 +94,8 @@ impl DimacsBuilder {
         Ok(())
     }
 
-    pub fn read(&mut self, reader: impl BufRead, tracer: Box<dyn Write>) -> Result<Solver> {
-        let mut solver = Solver::new(&self.args, 1, tracer);
+    pub fn read<'a>(&mut self, reader: impl BufRead, tracer: Box<dyn Write + 'a>) -> Result<Solver<'a>> {
+        let mut solver: Solver<'a> = Solver::new(&self.args, 1, tracer);
 
         let mut read_iter = reader.lines();
         self.read_problem_line(read_iter.by_ref(), solver.get_trace())?;
@@ -165,7 +165,11 @@ impl DimacsBuilder {
     }
 }
 
-pub fn from_reader(args: &SolverArgs, reader: impl BufRead, tracer: Box<dyn std::io::Write>) -> Result<Solver> {
+pub fn from_reader<'a>(
+    args: &SolverArgs,
+    reader: impl BufRead,
+    tracer: Box<dyn std::io::Write + 'a>,
+) -> Result<Solver<'a>> {
     let mut builder = DimacsBuilder::new(args);
     builder.read(reader, tracer)
 }
