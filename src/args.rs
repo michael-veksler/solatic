@@ -1,9 +1,16 @@
 use clap::{Args, ValueEnum};
+use strum_macros::EnumIter;
 
-#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Default, EnumIter)]
 pub enum LiteralChoice {
-    /// Always choose a False assignment
+    /// Reuse the previous latest assignment to this variable
     #[default]
+    Phase,
+
+    /// Use the negation of the previous latest assignment to this variable
+    AntiPhase,
+
+    /// Always choose a False assignment
     False,
 
     /// Always choose a True assignment
