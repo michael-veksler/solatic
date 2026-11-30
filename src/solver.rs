@@ -349,8 +349,9 @@ impl ConflictInfo {
         if self.latest_non_uip == 0 {
             self.latest_non_uip = last_frontier_index;
         }
-        self.latest_non_uip = 1;
+        assert!(self.latest_non_uip != 0);
         self.frontier.swap(self.latest_non_uip, 1);
+        self.latest_non_uip = 1;
     }
     pub fn add_watches(&self, watchers: &mut WatchersDb, clause_id: ClauseId) {
         watchers.add_watch(self.frontier[0], Watcher { clause: clause_id });
